@@ -978,3 +978,6 @@ body.in-sala { overflow: hidden; }
 #sala .voto-avviso { font-size: 13.5px; color: var(--rosso); margin: 0 0 8px; }
 #sala .voto-scelta.spento { opacity: .35; }
 #sala .voto-scelta:disabled { cursor: default; }
+#sala .voto-scelta.in-invio { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+#sala .voto-scelta.in-invio::before { content: ""; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: giro-voto .7s linear infinite; }
+@keyframes giro-voto { to { transform: rotate(360deg); } }

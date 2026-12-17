@@ -517,7 +517,7 @@
   const ETICHETTE = { Favorevole: "favorevole", Contrario: "contrario", Astenuto: "astenuto" };
   function aggiornaSala(j) {
     if (!sala) return;
-    $("sala-presenti").textContent = (j.presenti || 0) + (j.presenti === 1 ? " presente" : " presenti");
+    if (j.presenti != null) $("sala-presenti").textContent = (j.presenti || 0) + (j.presenti === 1 ? " presente" : " presenti");
     const v = j.votazione;
     // una risposta arrivata in ritardo non deve far ricomparire i pulsanti
     if (v && sala.mioVoto && sala.mioVoto.id === v.id && !v.votato) v.votato = sala.mioVoto.scelta;
@@ -535,8 +535,9 @@
       $("conduci-apri").hidden = !!v; $("conduci-chiudi").hidden = !v;
       if (v) $("conduci-conta").textContent = "Votazione n. " + v.n + " aperta · " + contaVoti(v.voti);
     }
-    // esiti
-    const chiuse = j.chiuse || [];
+    // esiti (la risposta al voto non li porta: restano quelli già mostrati)
+    if (!j.chiuse) return;
+    const chiuse = j.chiuse;
     $("sala-esiti").hidden = !chiuse.length;
     $("sala-esiti-elenco").innerHTML = chiuse.slice().reverse().map(c => {
       const tot = c.opzioni.reduce((s, o) => s + Number(c.conteggio[o] || 0), 0) || 1;
@@ -562,7 +563,7 @@
       if (sala.scelta) return;
       sala.scelta = b.dataset.scelta;
       box.querySelectorAll("[data-scelta]").forEach(x => { x.disabled = true; if (x !== b) x.classList.add("spento"); });
-      b.textContent = "Invio…";
+      b.classList.add("in-invio"); b.textContent = "Registro il tuo voto…";
       vota(v);
     }));
   }
