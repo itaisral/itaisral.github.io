@@ -234,12 +234,96 @@
       if (!j.ok) { alertino(b, j.errore || "Non riusciamo a scaricare il file."); return; }
       const bin = atob(j.dati), u = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([u], { type: j.tipo || "application/octet-stream" }));
-      const a = document.createElement("a"); a.href = url; a.download = j.nome || "documento"; document.body.appendChild(a); a.click();
-      setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+      if ((j.tipo || "") === "application/pdf") apriLettore(u, j.nome || "documento.pdf");
+      else scaricaFile(u, j.tipo, j.nome);
     } catch (err) { alertino(b, "Non riusciamo a contattare il server."); }
     finally { b.classList.remove("in-corso"); b.disabled = false; }
   });
+  function scaricaFile(u, tipo, nome) {
+    const url = URL.createObjectURL(new Blob([u], { type: tipo || "application/octet-stream" }));
+    const a = document.createElement("a"); a.href = url; a.download = nome || "documento"; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+  }
+
+  /* lettore dei PDF dentro la pagina (PDF.js di Mozilla, ospitato sul sito) */
+  let pdfjsPronto = null;
+  function caricaPdfjs() {
+    if (!pdfjsPronto) pdfjsPronto = new Promise((ok, ko) => {
+      const sc = document.createElement("script"); sc.src = "/lib/pdfjs/pdf.min.js?v=3.11.174";
+      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = "/lib/pdfjs/pdf.worker.min.js?v=3.11.174"; ok(window.pdfjsLib); };
+      sc.onerror = () => { pdfjsPronto = null; ko(new Error("pdfjs")); };
+      document.head.appendChild(sc);
+    });
+    return pdfjsPronto;
+  }
+  let lettore = null;
+  async function apriLettore(u, nome) {
+    chiudiLettore();
+    const box = document.createElement("div");
+    box.id = "lettore"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", nome);
+    box.innerHTML = `<div class="le-barra">
+        <p class="le-nome">${esc(nome)}</p>
+        <div class="le-pulsanti">
+          <button type="button" class="le-zoom" data-z="-1" aria-label="Riduci">−</button>
+          <button type="button" class="le-zoom" data-z="1" aria-label="Ingrandisci">+</button>
+          <button type="button" class="bottone chiaro" id="le-scarica">Scarica</button>
+          <button type="button" class="bottone" id="le-chiudi">Chiudi</button>
+        </div>
+      </div>
+      <div class="le-pagine" id="le-pagine"><p class="le-attesa">Apro il documento…</p></div>`;
+    document.body.appendChild(box); document.body.classList.add("con-lettore");
+    lettore = { box, u, nome, zoom: 1, doc: null, oss: null };
+    $("le-chiudi").addEventListener("click", chiudiLettore);
+    $("le-scarica").addEventListener("click", () => scaricaFile(u, "application/pdf", nome));
+    box.querySelectorAll(".le-zoom").forEach(b => b.addEventListener("click", () => {
+      if (!lettore || !lettore.doc) return;
+      lettore.zoom = Math.min(3, Math.max(0.6, lettore.zoom + Number(b.dataset.z) * 0.25)); disegnaPagine();
+    }));
+    try {
+      const pdfjs = await caricaPdfjs();
+      const doc = await pdfjs.getDocument({ data: u.slice(), standardFontDataUrl: "/lib/pdfjs/standard_fonts/" }).promise;
+      if (!lettore || lettore.box !== box) return;
+      lettore.doc = doc; disegnaPagine();
+    } catch (e) {
+      if (!lettore || lettore.box !== box) return;
+      $("le-pagine").innerHTML = '<p class="le-attesa">Non riesco a mostrare il documento qui. Puoi scaricarlo con il pulsante in alto.</p>';
+    }
+  }
+  async function disegnaPagine() {
+    const L = lettore, cont = $("le-pagine"); if (!L || !cont) return;
+    if (L.oss) L.oss.disconnect();
+    const larga = Math.min(cont.clientWidth - 24, 900);
+    const prima = await L.doc.getPage(1), v1 = prima.getViewport({ scale: 1 });
+    const scala = larga / v1.width * L.zoom;
+    cont.innerHTML = "";
+    for (let n = 1; n <= L.doc.numPages; n++) {
+      const d = document.createElement("div"); d.className = "le-pagina"; d.dataset.n = n;
+      d.style.width = Math.round(v1.width * scala) + "px"; d.style.height = Math.round(v1.height * scala) + "px";
+      cont.appendChild(d);
+    }
+    L.oss = new IntersectionObserver(voci => voci.forEach(async v => {
+      if (!v.isIntersecting || v.target.dataset.fatta) return;
+      v.target.dataset.fatta = "1";
+      try {
+        const pag = await L.doc.getPage(Number(v.target.dataset.n));
+        const vp = pag.getViewport({ scale: scala }), dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        const c = document.createElement("canvas"); c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr);
+        c.style.width = vp.width + "px"; c.style.height = vp.height + "px";
+        v.target.style.height = vp.height + "px";
+        v.target.appendChild(c);
+        await pag.render({ canvasContext: c.getContext("2d"), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+      } catch (e) { delete v.target.dataset.fatta; }
+    }), { root: cont, rootMargin: "800px 0px" });
+    cont.querySelectorAll(".le-pagina").forEach(d => L.oss.observe(d));
+  }
+  function chiudiLettore() {
+    if (!lettore) return;
+    if (lettore.oss) lettore.oss.disconnect();
+    if (lettore.doc) lettore.doc.destroy();
+    lettore.box.remove(); lettore = null; document.body.classList.remove("con-lettore");
+  }
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && lettore) chiudiLettore(); });
+
   function alertino(b, testo) {
     const p = document.createElement("span"); p.className = "rf-errore"; p.textContent = testo;
     b.appendChild(p); setTimeout(() => p.remove(), 5000);
