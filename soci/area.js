@@ -519,9 +519,11 @@
     if (!sala) return;
     $("sala-presenti").textContent = (j.presenti || 0) + (j.presenti === 1 ? " presente" : " presenti");
     const v = j.votazione;
+    // una risposta arrivata in ritardo non deve far ricomparire i pulsanti
+    if (v && sala.mioVoto && sala.mioVoto.id === v.id && !v.votato) v.votato = sala.mioVoto.scelta;
     const firma = v ? [v.id, v.votato, v.puoVotare].join("|") : "nessuna";
     const boxVoto = $("sala-voto");
-    if (firma !== sala.firma) {
+    if (firma !== sala.firma && !sala.invio) {
       if (v && v.id !== (sala.firma.split("|")[0]) && navigator.vibrate) navigator.vibrate(120);
       sala.firma = firma; sala.scelta = null;
       if (!v) boxVoto.innerHTML = '<div class="voto-vuoto"><p>Nessuna votazione aperta.</p><p class="piccolo">Quando viene aperta una votazione, i pulsanti compaiono qui.</p></div>';
@@ -567,12 +569,14 @@
 
   async function vota(v) {
     const s = demo ? { token: "" } : leggi(); if (!s) return;
-    const errore = t => { sala.scelta = null; disegnaVoto(v); const c = $("sala-voto").querySelector(".voto-conta"); if (c) c.textContent = t; };
+    sala.invio = true;
+    const errore = t => { sala.invio = false; sala.scelta = null; disegnaVoto(v); const c = $("sala-voto").querySelector(".voto-conta"); if (c) c.textContent = t; };
     try {
       const j = await chiama({ azione: "soci-voto", token: s.token, id: sala.id, votazione: v.id, voto: sala.scelta });
-      if (j.scaduta) { chiudiSala(); esci("La sessione è scaduta. Chiedi un codice nuovo per rientrare."); return; }
+      if (j.scaduta) { sala.invio = false; chiudiSala(); esci("La sessione è scaduta. Chiedi un codice nuovo per rientrare."); return; }
       if (!j.ok) { errore((j.errore || "Voto non registrato.") + " Riprova."); return; }
-      sala.firma = ""; aggiornaSala(j);
+      sala.mioVoto = { id: v.id, scelta: sala.scelta };
+      sala.invio = false; sala.firma = ""; aggiornaSala(j);
     } catch (e) { errore("Il voto non è partito per un problema di collegamento. Riprova."); }
   }
 
