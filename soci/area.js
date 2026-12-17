@@ -11,11 +11,19 @@
   const giorno = s => { if (!s) return ""; const [y, m, d] = s.split("-").map(Number); return new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" }).format(new Date(y, m - 1, d)); };
   const peso = n => n > 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
 
-  /* la sessione vive solo in questa scheda: chiudendo il browser si perde */
-  function leggi() { try { const s = JSON.parse(sessionStorage.getItem(CHIAVE) || "null"); return s && s.token ? s : null; } catch (e) { return null; } }
-  function salva(token) { try { sessionStorage.setItem(CHIAVE, JSON.stringify({ token })); } catch (e) { } }
-  function dimentica() { try { sessionStorage.removeItem(CHIAVE); } catch (e) { } }
-  try { localStorage.removeItem(CHIAVE); } catch (e) { }   // vecchie sessioni salvate in modo permanente
+  /* la sessione resta valida 30 minuti dall'ultima attività, anche chiudendo la pagina o il browser */
+  const DURATA = 30 * 60 * 1000;
+  function leggi() {
+    try {
+      const s = JSON.parse(localStorage.getItem(CHIAVE) || "null");
+      if (s && s.token && Number(s.scade) > Date.now()) return s;
+      if (s) localStorage.removeItem(CHIAVE);
+    } catch (e) { }
+    return null;
+  }
+  function salva(token) { try { localStorage.setItem(CHIAVE, JSON.stringify({ token, scade: Date.now() + DURATA })); } catch (e) { } }
+  function proroga() { const s = leggi(); if (s) salva(s.token); }
+  function dimentica() { try { localStorage.removeItem(CHIAVE); sessionStorage.removeItem(CHIAVE); } catch (e) { } }
 
   let demo = false;
   async function chiama(dati) {
@@ -97,8 +105,8 @@
   }
   $("esci").addEventListener("click", () => esci());
 
-  /* ---------- inattività: avviso a 5 minuti, uscita a 6 ---------- */
-  const AVVISO = 5 * 60 * 1000, USCITA = 6 * 60 * 1000, RINNOVO = 2 * 60 * 1000;
+  /* ---------- inattività: avviso a 29 minuti, uscita a 30 ---------- */
+  const AVVISO = 29 * 60 * 1000, USCITA = DURATA, RINNOVO = 2 * 60 * 1000;
   let ultima = Date.now(), ultimoRinnovo = Date.now(), avviso = null;
   function inArea() { return !$("area").hidden && !!leggi(); }
   function attivita() {
@@ -108,7 +116,7 @@
   }
   async function rinnova() {
     const s = leggi(); if (!s) return;
-    ultimoRinnovo = Date.now();
+    ultimoRinnovo = Date.now(); proroga();
     try { const j = await chiama({ azione: "soci-rinnova", token: s.token }); if (j.scaduta) esci("La sessione è scaduta. Chiedi un codice nuovo per rientrare."); } catch (e) { }
   }
   ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"].forEach(ev =>
@@ -131,17 +139,11 @@
   setInterval(() => {
     if (!inArea()) { chiudiAvviso(); return; }
     const ferma = Date.now() - ultima;
-    if (ferma >= USCITA) { esci("Sei uscito dall’area soci dopo sei minuti di inattività."); return; }
+    if (ferma >= USCITA) { esci("Sei uscito dall’area soci dopo mezz’ora di inattività."); return; }
     if (ferma >= AVVISO && !avviso) apriAvviso();
     if (avviso) { const el = $("as-secondi"); if (el) el.textContent = Math.max(0, Math.ceil((USCITA - ferma) / 1000)); }
   }, 1000);
 
-  /* chiudendo la pagina o il browser la sessione si chiude anche sul server */
-  window.addEventListener("pagehide", () => {
-    const s = leggi(); if (!s) return;
-    dimentica();
-    try { navigator.sendBeacon(SCRIPT_URL, JSON.stringify({ azione: "soci-esci", token: s.token })); } catch (e) { }
-  });
 
   /* ---------- area ---------- */
   function qr(testo) {
@@ -395,7 +397,7 @@
   function apriSala(id, j) {
     sala = { id, dati: j, jitsi: null, timer: null, scelta: null, firma: "" };
     const r = j.riunione, d = new Date(r.inizio);
-    $("area").hidden = true; $("sala").hidden = false;
+    $("area").hidden = true; $("sala").hidden = false; document.body.classList.add("in-sala");
     $("sala").innerHTML = `
       ${demo ? '<p class="demo-banner">Dimostrazione: il video è simulato, le votazioni funzionano con dati di prova.</p>' : ""}
       <div class="sala-testa">
@@ -421,8 +423,10 @@
                 <label><input type="radio" name="v-tipo" value="Palese" checked> Palese</label>
                 <label><input type="radio" name="v-tipo" value="Segreta"> Segreta</label>
               </div>
-              <label for="v-opzioni">Scelte <span class="piccolo">(vuoto: favorevole, contrario, astenuto · per un’elezione un nome per riga)</span></label>
-              <textarea id="v-opzioni" rows="3"></textarea>
+              <details class="v-altre"><summary>Altre scelte</summary>
+                <label for="v-opzioni" class="piccolo">Vuoto: favorevole, contrario, astenuto. Per un’elezione un nome per riga.</label>
+                <textarea id="v-opzioni" rows="2"></textarea>
+              </details>
               <button type="button" class="bottone" id="v-apri">Apri la votazione</button>
             </div>
             <div id="conduci-chiudi" hidden>
@@ -430,7 +434,7 @@
               <button type="button" class="bottone" id="v-chiudi">Chiudi la votazione</button>
             </div>
             <p class="ri-msg" id="conduci-msg" role="status"></p>
-            <button type="button" class="bottone chiaro" id="v-verbale">Scarica la bozza del verbale</button>
+            <button type="button" class="bottone chiaro" id="v-verbale">Scarica il verbale</button>
           </section>` : ""}
         </aside>
       </div>`;
@@ -452,7 +456,7 @@
     clearInterval(sala.timer);
     if (sala.jitsi) try { sala.jitsi.dispose(); } catch (e) { }
     sala = null;
-    $("sala").hidden = true; $("sala").innerHTML = ""; $("area").hidden = false;
+    $("sala").hidden = true; $("sala").innerHTML = ""; $("area").hidden = false; document.body.classList.remove("in-sala");
     window.scrollTo(0, 0);
   }
 
@@ -490,6 +494,7 @@
     if (!sala) return;
     ultima = Date.now();                        // in riunione l'area resta aperta
     const s = demo ? { token: "" } : leggi(); if (!s) { chiudiSala(); mostra("email"); return; }
+    if (!demo) proroga();
     try {
       const j = await chiama({ azione: "soci-sala-stato", token: s.token, id: sala.id });
       if (j.scaduta) { chiudiSala(); esci("La sessione è scaduta. Chiedi un codice nuovo per rientrare."); return; }
@@ -710,7 +715,7 @@
     mostra("attesa");
     try {
       const j = await chiama({ azione: "soci-dati", token: s.token });
-      if (j.ok) { disegna(j); mostra("area"); ultima = ultimoRinnovo = Date.now(); return; }
+      if (j.ok) { disegna(j); mostra("area"); proroga(); ultima = ultimoRinnovo = Date.now(); return; }
       dimentica();
     } catch (e) { }
     mostra("email");

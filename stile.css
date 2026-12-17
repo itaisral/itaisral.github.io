@@ -930,3 +930,48 @@ main .temi-notizia a:hover { color: var(--rosso); }
 .ascolta-titolo svg path + path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 .ascolta-titolo span { margin-left: auto; font-size: 13px; color: var(--grigio); }
 .ascolta audio { display: block; width: 100%; height: 40px; }
+
+/* ---------- Sala riunioni a tutto schermo, senza scorrere ---------- */
+body.in-sala { overflow: hidden; }
+#sala:not([hidden]) { position: fixed; inset: 0; z-index: 1500; background: var(--fondo); display: flex; flex-direction: column; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) 14px max(10px, env(safe-area-inset-bottom)); }
+#sala .demo-banner { margin: 0; padding: 6px 12px; font-size: 13.5px; flex: 0 0 auto; }
+#sala .sala-testa { flex: 0 0 auto; margin: 0; align-items: center; gap: 12px; }
+#sala .sala-testa h2 { font-size: 22px; margin: 0; line-height: 1.15; }
+#sala .sala-testa .ri-tipo { font-size: 11.5px; margin: 0 0 2px; }
+#sala .sala-testa .ri-quando { font-size: 14px; }
+#sala .sala-testa .bottone { padding: 8px 14px; font-size: 15px; white-space: nowrap; }
+#sala .sala-griglia { flex: 1 1 auto; min-height: 0; grid-template-columns: minmax(0, 1fr) 340px; gap: 12px; align-items: stretch; }
+#sala .sala-video { aspect-ratio: auto; min-height: 0; height: 100%; border-radius: 12px; }
+#sala .sala-lato { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+#sala .sala-voto, #sala .sala-blocco { padding: 12px 14px; border-radius: 12px; flex: 0 0 auto; }
+#sala .sala-blocco h3 { font-size: 16px; margin: 0 0 6px; }
+#sala .sala-voto h3 { font-size: 18px; margin: 2px 0 10px; }
+#sala .sala-blocco ol { font-size: 14.5px; }
+#sala .voto-vuoto .piccolo { font-size: 13.5px; }
+#sala .voto-scelte { gap: 8px; }
+#sala .voto-scelta { padding: 11px; font-size: 17px; border-radius: 10px; }
+#sala .voto-grande { padding: 11px; font-size: 16px; margin-bottom: 6px; }
+#sala .voto-conferma { font-size: 16px; margin: 0 0 8px; }
+#sala .voto-conta { margin-top: 6px; font-size: 13px; }
+#sala .esito-voto + .esito-voto { margin-top: 8px; padding-top: 8px; }
+#sala .ev-riga { font-size: 13.5px; margin-bottom: 3px; }
+#sala .sala-conduci label { margin: 6px 0 3px; font-size: 13.5px; }
+#sala .sala-conduci input:not([type]), #sala .sala-conduci textarea { padding: 7px 9px; font-size: 14.5px; }
+#sala .v-tipo { margin-top: 6px; }
+#sala .v-altre { margin-top: 6px; font-size: 14px; }
+#sala .v-altre summary { cursor: pointer; color: var(--blu-2); }
+#sala .sala-conduci .bottone { margin-top: 8px; padding: 9px 12px; font-size: 15px; }
+#sala .ri-msg:empty { display: none; }
+#sala .sala-conduci { position: relative; }
+#sala .sala-conduci #v-verbale { position: absolute; top: 9px; right: 12px; width: auto; margin: 0; padding: 4px 10px; font-size: 13px; }
+@media (max-width: 900px) {
+  #sala:not([hidden]) { padding-left: 10px; padding-right: 10px; gap: 8px; }
+  #sala .sala-griglia { grid-template-columns: 1fr; grid-template-rows: minmax(0, 40%) minmax(0, 1fr); gap: 8px; }
+  #sala .sala-testa { flex-direction: row; }
+  #sala .sala-testa .ri-tipo { display: none; }
+  #sala .sala-testa h2 { font-size: 18px; }
+  #sala .sala-testa .ri-quando { font-size: 13px; }
+  #sala .sala-testa .bottone { padding: 7px 10px; font-size: 14px; }
+  #sala .voto-scelta { padding: 10px; font-size: 16px; }
+}
