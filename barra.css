@@ -219,17 +219,17 @@ body > #piede-sito { margin-top: auto; }
 }
 
 /* Piede fisso e sottilissimo sul computer (una riga di 44 px). Sul telefono, con finestre basse
-   o con lo zoom forte resta com'è, in fondo alla pagina. Niente piede fisso nell'area soci. */
+   o con lo zoom forte resta com'è, in fondo alla pagina. */
 @media (min-width: 761px) and (min-height: 600px) {
-  body:not(:has(#accesso)):has(#piede-sito.piede-compatto) { padding-bottom: 44px; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 0; height: 44px;
+  body:has(#piede-sito.piede-compatto) { padding-bottom: 44px; }
+  #piede-sito.piede-compatto { position: fixed; left: 0; right: 0; bottom: 0; z-index: 900; padding: 0; height: 44px;
     margin: 0; border-top: 1px solid rgba(255, 255, 255, .12); font-size: 13.5px; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .piede-in { display: flex; align-items: center; height: 100%; gap: 28px; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .pc-riga { flex: 1 1 auto; padding: 0; gap: 28px; flex-wrap: nowrap; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .pc-marchio img { width: 28px; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .pc-marchio > span { display: none; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .pc-link { margin-right: auto; gap: 18px; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .social-mini a { width: 28px; height: 28px; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .social-mini svg { width: 14px; height: 14px; }
-  body:not(:has(#accesso)) #piede-sito.piede-compatto .pc-fondo { border: 0; padding: 0; gap: 16px; flex: 0 0 auto; font-size: 12.5px; }
+  #piede-sito.piede-compatto .piede-in { display: flex; align-items: center; height: 100%; gap: 28px; }
+  #piede-sito.piede-compatto .pc-riga { flex: 1 1 auto; padding: 0; gap: 28px; flex-wrap: nowrap; }
+  #piede-sito.piede-compatto .pc-marchio img { width: 28px; }
+  #piede-sito.piede-compatto .pc-marchio > span { display: none; }
+  #piede-sito.piede-compatto .pc-link { margin-right: auto; gap: 18px; }
+  #piede-sito.piede-compatto .social-mini a { width: 28px; height: 28px; }
+  #piede-sito.piede-compatto .social-mini svg { width: 14px; height: 14px; }
+  #piede-sito.piede-compatto .pc-fondo { border: 0; padding: 0; gap: 16px; flex: 0 0 auto; font-size: 12.5px; }
 }
