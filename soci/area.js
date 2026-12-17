@@ -447,7 +447,7 @@
     }
     avviaVideo(j);
     aggiornaSala(j);
-    sala.timer = setInterval(sondaSala, 8000);
+    sala.timer = setInterval(sondaSala, 4000);
     window.scrollTo(0, 0);
   }
 
@@ -485,6 +485,17 @@
           toolbarButtons: ["microphone", "camera", "tileview", "raisehand", "chat", "fullscreen", "settings", "hangup"] },
         interfaceConfigOverwrite: { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false }
       });
+      // con il tasto rosso si lascia il video ma non la sala: si continua a votare e si può rientrare
+      let uscito = false;
+      const lasciato = () => {
+        if (uscito || !sala) return; uscito = true;
+        try { sala.jitsi.dispose(); } catch (e) { }
+        sala.jitsi = null;
+        box.innerHTML = '<div class="video-assente"><p>Sei uscito dal video.</p><p class="piccolo">Resti nella sala: puoi seguire e votare da qui.</p><p><button type="button" class="bottone" id="video-rientra">Rientra nel video</button></p></div>';
+        $("video-rientra").addEventListener("click", () => avviaVideo(sala.dati));
+      };
+      sala.jitsi.addListener("readyToClose", lasciato);
+      sala.jitsi.addListener("videoConferenceLeft", lasciato);
     };
     sc.onerror = () => { box.innerHTML = '<div class="video-assente"><p>Il video non si carica.</p><p class="piccolo">Controlla la connessione. Puoi comunque votare da qui.</p></div>'; };
     document.head.appendChild(sc);
@@ -569,6 +580,9 @@
   async function conduci(dati) {
     const s = demo ? { token: "" } : leggi(); if (!s) return;
     $("conduci-msg").textContent = "";
+    const b = $(dati.comando === "apri" ? "v-apri" : "v-chiudi"), testo = b.textContent;
+    if (b.disabled) return;
+    b.disabled = true; b.textContent = "Un momento…";
     try {
       const j = await chiama(Object.assign({ azione: "soci-sala-conduci", token: s.token, id: sala.id }, dati));
       if (j.scaduta) { chiudiSala(); esci("La sessione è scaduta. Chiedi un codice nuovo per rientrare."); return; }
@@ -576,11 +590,15 @@
       if (dati.comando === "apri") { $("v-oggetto").value = ""; $("v-opzioni").value = ""; }
       aggiornaSala(j);
     } catch (e) { $("conduci-msg").textContent = "Non riusciamo a contattare il server."; }
+    finally { if ($(b.id)) { b.disabled = false; b.textContent = testo; } }
   }
 
   /* bozza del verbale in formato Word, da completare e firmare */
   async function scaricaVerbale() {
     const s = demo ? { token: "" } : leggi(); if (!s) return;
+    const b = $("v-verbale"); if (b.disabled) return;
+    b.disabled = true; b.textContent = "Preparo…";
+    setTimeout(() => { if ($("v-verbale")) { b.disabled = false; b.textContent = "Scarica il verbale"; } }, 2500);
     try {
       const j = await chiama({ azione: "soci-verbale", token: s.token, id: sala.id });
       if (!j.ok) { $("conduci-msg").textContent = j.errore || "Verbale non disponibile."; return; }
