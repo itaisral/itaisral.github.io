@@ -553,28 +553,27 @@
       box.innerHTML = testa + `<div class="voto-fatto"><span>✓</span><p>${v.tipo === "Segreta" ? "Il tuo voto segreto è stato registrato." : "Hai votato «" + esc(v.votato) + "»."}</p></div><p class="voto-conta"></p>`;
       return;
     }
-    if (sala.scelta) {
-      box.innerHTML = testa + `<p class="voto-conferma">Hai scelto <b>${esc(sala.scelta)}</b>.</p>
-        <button type="button" class="bottone voto-grande" id="voto-ok">Conferma il voto</button>
-        <button type="button" class="bottone chiaro voto-grande" id="voto-cambia">Cambia</button><p class="voto-conta"></p>`;
-      $("voto-ok").addEventListener("click", () => vota(v));
-      $("voto-cambia").addEventListener("click", () => { sala.scelta = null; disegnaVoto(v); });
-      return;
-    }
-    box.innerHTML = testa + `<div class="voto-scelte">${v.opzioni.map(o =>
+    box.innerHTML = testa + `<p class="voto-avviso">Il voto parte con un solo tocco e non si può cambiare.</p>
+      <div class="voto-scelte">${v.opzioni.map(o =>
       `<button type="button" class="voto-scelta ${ETICHETTE[o] || ""}" data-scelta="${esc(o)}">${esc(o)}</button>`).join("")}</div><p class="voto-conta"></p>`;
-    box.querySelectorAll("[data-scelta]").forEach(b => b.addEventListener("click", () => { sala.scelta = b.dataset.scelta; disegnaVoto(v); }));
+    box.querySelectorAll("[data-scelta]").forEach(b => b.addEventListener("click", () => {
+      if (sala.scelta) return;
+      sala.scelta = b.dataset.scelta;
+      box.querySelectorAll("[data-scelta]").forEach(x => { x.disabled = true; if (x !== b) x.classList.add("spento"); });
+      b.textContent = "Invio…";
+      vota(v);
+    }));
   }
 
   async function vota(v) {
     const s = demo ? { token: "" } : leggi(); if (!s) return;
-    const b = $("voto-ok"); b.disabled = true; b.textContent = "Invio…";
+    const errore = t => { sala.scelta = null; disegnaVoto(v); const c = $("sala-voto").querySelector(".voto-conta"); if (c) c.textContent = t; };
     try {
       const j = await chiama({ azione: "soci-voto", token: s.token, id: sala.id, votazione: v.id, voto: sala.scelta });
       if (j.scaduta) { chiudiSala(); esci("La sessione è scaduta. Chiedi un codice nuovo per rientrare."); return; }
-      if (!j.ok) { b.disabled = false; b.textContent = "Conferma il voto"; $("sala-voto").querySelector(".voto-conta").textContent = j.errore || "Voto non registrato."; return; }
+      if (!j.ok) { errore((j.errore || "Voto non registrato.") + " Riprova."); return; }
       sala.firma = ""; aggiornaSala(j);
-    } catch (e) { b.disabled = false; b.textContent = "Conferma il voto"; }
+    } catch (e) { errore("Il voto non è partito per un problema di collegamento. Riprova."); }
   }
 
   async function conduci(dati) {

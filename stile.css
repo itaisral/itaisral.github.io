@@ -975,3 +975,6 @@ body.in-sala { overflow: hidden; }
   #sala .sala-testa .bottone { padding: 7px 10px; font-size: 14px; }
   #sala .voto-scelta { padding: 10px; font-size: 16px; }
 }
+#sala .voto-avviso { font-size: 13.5px; color: var(--rosso); margin: 0 0 8px; }
+#sala .voto-scelta.spento { opacity: .35; }
+#sala .voto-scelta:disabled { cursor: default; }
