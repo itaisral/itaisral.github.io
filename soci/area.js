@@ -477,7 +477,7 @@
       sala.jitsi = new JitsiMeetExternalAPI(j.video.dominio, {
         roomName: j.video.stanza, jwt: j.video.jwt, parentNode: box, width: "100%", height: "100%", lang: "it",
         userInfo: { displayName: j.nome },
-        configOverwrite: { prejoinConfig: { enabled: false }, disableDeepLinking: true, startWithAudioMuted: true,
+        configOverwrite: { prejoinConfig: { enabled: false }, disableDeepLinking: true, startWithAudioMuted: true, subject: j.riunione.titolo, localSubject: j.riunione.titolo,
           toolbarButtons: ["microphone", "camera", "tileview", "raisehand", "chat", "fullscreen", "settings", "hangup"] },
         interfaceConfigOverwrite: { MOBILE_APP_PROMO: false, SHOW_JITSI_WATERMARK: false }
       });
