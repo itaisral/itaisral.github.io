@@ -193,3 +193,27 @@ body > #piede-sito { margin-top: auto; }
 @media (max-width: 560px) { .cerca-finestra { margin-top: 12px; max-height: calc(100vh - 24px); } }
 .cerca-finestra .pagefind-ui__search-input, .cerca-finestra .pagefind-ui__search-clear, .cerca-finestra .pagefind-ui__message, .cerca-finestra .pagefind-ui__button { font-family: "Titillium Web", system-ui, sans-serif !important; font-weight: 400; }
 .cerca-finestra .pagefind-ui__search-clear { font-size: 13px; color: #6b6f76; }
+
+/* Piede compatto (sito in costruzione): una riga e una riga sottile sotto */
+#piede-sito.piede-compatto { padding: 26px 0 0; font-size: 14.5px; }
+#piede-sito .pc-riga { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 36px; padding-bottom: 20px; }
+#piede-sito .pc-marchio { display: flex; align-items: center; gap: 14px; min-width: 0; }
+#piede-sito .pc-marchio img { display: block; width: 52px; height: auto; aspect-ratio: 76.3 / 77; flex: 0 0 auto; }
+#piede-sito .pc-nome { display: block; color: #fff; font-weight: 400; font-size: 15px; line-height: 1.35; }
+#piede-sito .pc-motto { display: block; color: #9fb0c5; font-size: 12.5px; line-height: 1.4; letter-spacing: .02em; }
+#piede-sito .pc-link { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+#piede-sito .pc-mail { display: flex; flex-direction: column; line-height: 1.5; }
+#piede-sito.piede-compatto .social-mini { margin: 0; gap: 8px; }
+#piede-sito.piede-compatto .social-mini a { width: 34px; height: 34px; }
+#piede-sito.piede-compatto .social-mini svg { width: 16px; height: 16px; }
+#piede-sito .pc-fondo { border-top: 1px solid rgba(255, 255, 255, .12); padding: 11px 0 14px; display: flex; justify-content: space-between; gap: 16px; font-size: 13px; color: #9fb0c5; }
+#piede-sito .pc-fondo a { color: #9fb0c5; }
+@media (max-width: 760px) {
+  #piede-sito.piede-compatto { padding-top: 22px; }
+  #piede-sito .pc-riga { flex-direction: column; gap: 14px; padding-bottom: 16px; text-align: center; }
+  #piede-sito .pc-marchio { text-align: left; }
+  #piede-sito .pc-marchio img { width: 44px; }
+  #piede-sito .pc-link { justify-content: center; }
+  #piede-sito .pc-mail { align-items: center; }
+  #piede-sito .pc-fondo { justify-content: center; }
+}
