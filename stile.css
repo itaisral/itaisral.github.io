@@ -981,3 +981,16 @@ body.in-sala { overflow: hidden; }
 #sala .voto-scelta.in-invio { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 #sala .voto-scelta.in-invio::before { content: ""; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: giro-voto .7s linear infinite; }
 @keyframes giro-voto { to { transform: rotate(360deg); } }
+
+/* Documenti delle riunioni: nella scheda della riunione e nella sala */
+.ri-doc { margin: 0 0 12px; }
+.ri-doc-titolo { margin: 0 0 6px; font-size: 14px; font-weight: 600; color: var(--blu); }
+.ri-doc .riga-file { padding: 9px 12px; }
+#sala .sala-testa { position: relative; }
+#sala .sala-pulsanti { display: flex; gap: 8px; flex: 0 0 auto; }
+#sala .sala-doc { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: min(380px, 92vw);
+  background: var(--fondo); border: 1px solid var(--linea); border-radius: 12px; padding: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+#sala .sala-doc .riga-file { padding: 9px 12px; }
+@media (max-width: 900px) {
+  #sala .sala-pulsanti .bottone { padding: 7px 10px; font-size: 14px; }
+}

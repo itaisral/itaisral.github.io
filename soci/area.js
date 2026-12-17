@@ -213,13 +213,20 @@
       <div><dt>Consensi</dt><dd>Immagini: ${sn(consensi.immagini)} · Notizie per email: ${sn(consensi.newsletter)}</dd></div>`;
   }
 
+  /* elenco di documenti di una riunione: stessi pulsanti dei documenti dell'area */
+  const righeDocRiunione = (docs, id) => docs.map(x =>
+    `<li><button type="button" class="riga-file" data-documento="${esc(x.id)}" data-doc-riunione="${esc(id)}">
+      <span class="rf-nome">${esc(x.nome)}</span>
+      <span class="rf-info">${giorno(x.data)}${x.peso ? " · " + peso(x.peso) : ""}</span>
+    </button></li>`).join("");
+
   /* scaricamento di ricevute e documenti */
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-ricevuta],[data-documento]");
     if (!b) return;
     const s = demo ? { token: "" } : leggi(); if (!s) { mostra("email"); return; }
     const dati = b.dataset.ricevuta ? { azione: "soci-ricevuta", token: s.token, codice: b.dataset.ricevuta }
-                                    : { azione: "soci-documento", token: s.token, id: b.dataset.documento };
+                                    : { azione: "soci-documento", token: s.token, id: b.dataset.documento, riunione: b.dataset.docRiunione || "" };
     b.classList.add("in-corso"); b.disabled = true;
     try {
       const j = await chiama(dati);
@@ -267,6 +274,7 @@
           <h4>${esc(x.titolo)}</h4>
           <p class="ri-quando">${fmtGiorno.format(d)}, ore ${fmtOra.format(d)} · ${esc(x.durata)} minuti${x.luogo ? " · " + esc(x.luogo) : ""}</p>
           ${x.odg && x.odg.length ? `<details class="ri-odg"><summary>Ordine del giorno</summary><ol>${x.odg.map(p => `<li>${esc(p)}</li>`).join("")}</ol></details>` : ""}
+          ${x.documenti && x.documenti.length ? `<div class="ri-doc"><p class="ri-doc-titolo">Documenti della riunione</p><ul class="elenco-file">${righeDocRiunione(x.documenti, x.id)}</ul></div>` : ""}
           ${x.online || x.sala ? `<div class="ri-azioni"><button type="button" class="bottone ri-entra" ${x.sala ? "data-sala" : "data-riunione"}="${esc(x.id)}"${st.attivo ? "" : " disabled"}>${esc(st.testo)}</button><span class="ri-msg" role="status"></span></div>` : ""}
           ${x.sala ? '<p class="ri-nota">Video, ordine del giorno e voto nella stessa pagina, dal computer o dal telefono.</p>' : ""}
         </div>
@@ -406,7 +414,11 @@
           <h2>${esc(r.titolo)}</h2>
           <p class="ri-quando">${fmtGiorno.format(d)}, ore ${fmtOra.format(d)} · <span id="sala-presenti"></span></p>
         </div>
-        <button type="button" class="bottone chiaro" id="sala-esci">Esci dalla sala</button>
+        <div class="sala-pulsanti">
+          ${r.documenti && r.documenti.length ? `<button type="button" class="bottone chiaro" id="sala-doc-apri" aria-expanded="false" aria-controls="sala-doc">Documenti (${r.documenti.length})</button>` : ""}
+          <button type="button" class="bottone chiaro" id="sala-esci">Esci dalla sala</button>
+        </div>
+        ${r.documenti && r.documenti.length ? `<div class="sala-doc" id="sala-doc" hidden><ul class="elenco-file">${righeDocRiunione(r.documenti, r.id)}</ul></div>` : ""}
       </div>
       <div class="sala-griglia">
         <div class="sala-video" id="sala-video"></div>
@@ -439,6 +451,9 @@
         </aside>
       </div>`;
     $("sala-esci").addEventListener("click", chiudiSala);
+    if ($("sala-doc-apri")) $("sala-doc-apri").addEventListener("click", () => {
+      const p = $("sala-doc"), apri = p.hidden; p.hidden = !apri; $("sala-doc-apri").setAttribute("aria-expanded", String(apri));
+    });
     if (j.conduce) {
       $("v-apri").addEventListener("click", () => conduci({ comando: "apri", oggetto: $("v-oggetto").value,
         tipo: (document.querySelector("input[name=v-tipo]:checked") || {}).value, opzioni: $("v-opzioni").value }));
@@ -706,7 +721,8 @@
         { id: 1, tipo: "Consiglio direttivo", titolo: "Consiglio direttivo", inizio: consiglio.toISOString(), durata: 60, luogo: "Solo online", sala: true,
           odg: ["Programma degli incontri di novembre", "Revisione dello statuto", "Varie ed eventuali"] },
         { id: 2, tipo: "Assemblea dei soci", titolo: "Assemblea ordinaria", inizio: assemblea.toISOString(), durata: 90, luogo: "Sede dell'associazione e online", sala: true,
-          odg: ["Approvazione del nuovo statuto", "Programma delle attività 2027", "Varie ed eventuali"] }],
+          odg: ["Approvazione del nuovo statuto", "Programma delle attività 2027", "Varie ed eventuali"],
+          documenti: [{ id: "dr1", nome: "Bozza statuto 2026.pdf", data: "2026-12-17", peso: 289866 }] }],
       ruoli: { direttivo: true, carica: "Presidente", ingressi: true, conduce: true }
     };
   }
