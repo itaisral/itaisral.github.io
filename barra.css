@@ -236,3 +236,13 @@ body > #piede-sito { margin-top: auto; }
 }
 /* il motto nella riga sottile, quando c'è posto */
 @media (min-width: 761px) and (max-width: 999px) { #piede-sito.piede-compatto .pc-marchio > span { display: none; } }
+/* motto al centro nella riga sottile; sul telefono resta sotto il nome */
+#piede-sito .pc-motto-centro { display: none; margin: 0; }
+@media (min-width: 761px) and (min-height: 600px) {
+  #piede-sito.piede-compatto .piede-in { position: relative; }
+  #piede-sito.piede-compatto .pc-marchio > span { display: none; }
+  #piede-sito.piede-compatto .pc-motto-centro { display: block; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    color: #9fb0c5; font-size: 13px; letter-spacing: .03em; white-space: nowrap; pointer-events: none; }
+  #piede-sito.piede-compatto .pc-riga { justify-content: space-between; }
+}
+@media (min-width: 761px) and (max-width: 900px) and (min-height: 600px) { #piede-sito.piede-compatto .pc-motto-centro { display: none; } }
