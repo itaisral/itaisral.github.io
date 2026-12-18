@@ -227,9 +227,12 @@ body > #piede-sito { margin-top: auto; }
   #piede-sito.piede-compatto .piede-in { display: flex; align-items: center; height: 100%; gap: 28px; }
   #piede-sito.piede-compatto .pc-riga { flex: 1 1 auto; padding: 0; gap: 28px; flex-wrap: nowrap; }
   #piede-sito.piede-compatto .pc-marchio img { width: 28px; }
-  #piede-sito.piede-compatto .pc-marchio > span { display: none; }
+  #piede-sito.piede-compatto .pc-nome { display: none; }
+  #piede-sito.piede-compatto .pc-motto { font-size: 12.5px; white-space: nowrap; }
   #piede-sito.piede-compatto .pc-link { margin-right: auto; gap: 18px; }
   #piede-sito.piede-compatto .social-mini a { width: 28px; height: 28px; }
   #piede-sito.piede-compatto .social-mini svg { width: 14px; height: 14px; }
   #piede-sito.piede-compatto .pc-fondo { border: 0; padding: 0; gap: 16px; flex: 0 0 auto; font-size: 12.5px; }
 }
+/* il motto nella riga sottile, quando c'è posto */
+@media (min-width: 761px) and (max-width: 999px) { #piede-sito.piede-compatto .pc-marchio > span { display: none; } }
