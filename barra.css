@@ -246,3 +246,12 @@ body > #piede-sito { margin-top: auto; }
   #piede-sito.piede-compatto .pc-riga { justify-content: space-between; }
 }
 @media (min-width: 761px) and (max-width: 900px) and (min-height: 600px) { #piede-sito.piede-compatto .pc-motto-centro { display: none; } }
+/* tre zone: a sinistra logo, © e privacy; al centro il motto; a destra la busta, un po' staccata, e i social */
+@media (min-width: 761px) and (min-height: 600px) {
+  #piede-sito.piede-compatto .pc-riga { display: contents; }
+  #piede-sito.piede-compatto .pc-marchio { order: 1; }
+  #piede-sito.piede-compatto .pc-fondo { order: 2; }
+  #piede-sito.piede-compatto .social-mini { order: 3; margin-left: auto; }
+  #piede-sito.piede-compatto .piede-in { gap: 20px; }
+  #piede-sito.piede-compatto .social-mini a:first-child { margin-right: 14px; }
+}
