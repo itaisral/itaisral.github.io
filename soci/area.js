@@ -194,11 +194,17 @@
       </button></li>`).join("") : '<li class="vuoto">Le ricevute compaiono qui dopo il pagamento della quota.</li>';
 
     const docs = d.documenti || [];
-    $("documenti").innerHTML = docs.length ? docs.map(x =>
+    const rigaDoc = x =>
       `<li><button type="button" class="riga-file" data-documento="${esc(x.id)}">
         <span class="rf-nome">${esc(x.nome)}</span>
         <span class="rf-info">${giorno(x.data)}${x.peso ? " · " + peso(x.peso) : ""}</span>
-      </button></li>`).join("") : '<li class="vuoto">Per ora non ci sono documenti. Qui troverai convocazioni, verbali e bilanci.</li>';
+      </button></li>`;
+    // divisi per voce (Verbali, Bilanci…), nell'ordine dato dallo script; le voci vuote non compaiono
+    const voci = [...new Set(docs.map(x => x.sezione || ""))];
+    $("documenti").innerHTML = docs.length ? voci.map(v => {
+      const righe = docs.filter(x => (x.sezione || "") === v).map(rigaDoc).join("");
+      return v ? `<li class="gruppo-file"><h4>${esc(v)}</h4><ul class="elenco-file">${righe}</ul></li>` : righe;
+    }).join("") : '<li class="vuoto">Per ora non ci sono documenti. Qui troverai convocazioni, verbali e bilanci.</li>';
 
     disegnaRiunioni(d.riunioni || []);
     $("blocco-ingressi").hidden = !(d.ruoli && d.ruoli.ingressi);
@@ -798,9 +804,9 @@
       tessere: [{ numero: "026", anno: "2027", stato: "Pagata", tipo: "Nuova adesione", qualifica: "Socio del rilancio", fascia: "Ordinario",
                   importo: 54, nome: "Anna", cognome: "Esempio", dataDomanda: "2026-10-20", dataPagamento: "2026-10-22", metodo: "Bonifico",
                   ricevuta: "2027-026", qr: QR_DEMO }],
-      documenti: [{ id: "d1", nome: "Statuto dell'associazione.pdf", data: "2026-10-01", peso: 245760 },
-                  { id: "d2", nome: "Convocazione dell'assemblea ordinaria.pdf", data: "2026-10-15", peso: 98304 },
-                  { id: "d3", nome: "Verbale del consiglio direttivo.pdf", data: "2026-10-10", peso: 131072 }],
+      documenti: [{ id: "d3", nome: "2026-10-10 Verbale assemblea ordinaria.pdf", data: "2026-10-10", peso: 131072, sezione: "Verbali" },
+                  { id: "d2", nome: "2025 Rendiconto annuale.pdf", data: "2026-04-15", peso: 98304, sezione: "Bilanci" },
+                  { id: "d1", nome: "Statuto dell'associazione.pdf", data: "2026-10-01", peso: 245760, sezione: "Statuto e regolamenti" }],
       riunioni: [
         { id: 1, tipo: "Consiglio direttivo", titolo: "Consiglio direttivo", inizio: consiglio.toISOString(), durata: 60, luogo: "Solo online", sala: true,
           odg: ["Programma degli incontri di novembre", "Revisione dello statuto", "Varie ed eventuali"] },

@@ -339,6 +339,8 @@ form.scrivici { background: #fff; border: 1px solid var(--linea); border-radius:
 .area-blocco { background: #fff; border: 1px solid var(--linea); border-radius: 14px; padding: 24px 26px; }
 .area-blocco h3 { margin-bottom: 14px; }
 .elenco-file { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gruppo-file h4 { margin: 10px 0 8px; font-size: 15px; color: var(--blu); }
+.gruppo-file:first-child h4 { margin-top: 0; }
 .elenco-file .vuoto { color: var(--grigio); font-size: 15px; }
 .riga-file { width: 100%; text-align: left; background: var(--fondo); border: 1px solid var(--linea); border-radius: 10px; padding: 12px 14px;
   font: inherit; cursor: pointer; display: grid; gap: 2px; transition: border-color .2s; position: relative; }
